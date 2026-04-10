@@ -1,13 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { FiUser, FiMail, FiLock, FiEye, FiEyeOff, FiArrowRight } from "react-icons/fi";
 import { FcGoogle } from "react-icons/fc";
+import { useAuth } from "@/hooks/useAuth";
+import { FiUser, FiMail, FiLock, FiEye, FiEyeOff, FiArrowRight } from "react-icons/fi";
+import Link from "next/link";
 
 export default function RegisterPage() {
-  const [form, setForm] = useState({ name: "", email: "", password: "" });
+
+  const { register } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [focused, setFocused] = useState<string | null>(null);
+  const [form, setForm] = useState({ name: "", email: "", password: "" });
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -15,7 +19,7 @@ export default function RegisterPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Form submitted:", form);
+    register(form.name, form.email, form.password);
   };
 
   const fields = [
@@ -28,7 +32,7 @@ export default function RegisterPage() {
     },
     {
       id: "email",
-      label: "Email Address",
+      label: "Email",
       type: "email",
       placeholder: "jane@example.com",
       icon: <FiMail className="w-5 h-5" />,
@@ -43,41 +47,40 @@ export default function RegisterPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#0e0e10] flex items-center justify-center px-4 font-[family-name:var(--font-geist-sans)]">
-      <div className="relative w-full max-w-md">
+    <div className="min-h-screen bg-[#0b0b0c] flex items-center justify-center px-4">
+
+      <div className="w-full max-w-md">
+
+        {/* Header */}
+        <div className="mb-8 text-center">
+          <h1 className="text-2xl font-semibold tracking-tight text-white">
+            Create an account
+          </h1>
+          <p className="mt-1 text-sm text-white/40">
+            Start managing your business with CareOps
+          </p>
+        </div>
 
         {/* Card */}
-        <div className="relative rounded-2xl border border-white/[0.07] bg-white/[0.03] backdrop-blur-xl p-8 shadow-2xl shadow-black/40">
+        <div className="rounded-xl border border-white/[0.06] bg-[#0b0b0c] p-6">
 
-          {/* Top accent line */}
-          <div className="absolute inset-x-0 top-0 h-px rounded-t-2xl bg-gradient-to-r from-transparent via-violet-500/60 to-transparent" />
-
-          {/* Header */}
-          <div className="mb-4">
-            <h1 className="text-2xl font-semibold tracking-tight text-white">Create an account</h1>
-          </div>
-
-          {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-4">
             {fields.map(({ id, label, type, placeholder, icon }) => (
               <div key={id}>
-                <label
-                  htmlFor={id}
-                  className="mb-1.5 block text-xs font-medium tracking-wide text-white/50 uppercase"
-                >
+                <label className="mb-1 block text-xs text-white/50">
                   {label}
                 </label>
 
                 <div
                   className={`
-                  relative flex items-center rounded-xl border transition-all duration-200
-                  ${focused === id
-                      ? "border-violet-500/60 bg-violet-500/5 shadow-[0_0_0_3px_rgba(139,92,246,0.10)]"
-                      : "border-white/[0.08] bg-white/[0.03] hover:border-white/[0.15] hover:bg-white/[0.05]"
+                    flex items-center rounded-lg border transition-all
+                    ${focused === id
+                      ? "border-white/20 bg-white/[0.03]"
+                      : "border-white/[0.08] hover:border-white/[0.15]"
                     }
-                `}
+                  `}
                 >
-                  <span className={`pl-3.5 transition-colors duration-200 ${focused === id ? "text-violet-400" : "text-white/25"}`}>
+                  <span className="pl-3 text-white/30">
                     {icon}
                   </span>
 
@@ -98,13 +101,12 @@ export default function RegisterPage() {
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="pr-3.5 text-white/25 hover:text-white/60 transition-colors"
-                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      className="pr-3 text-white/30 hover:text-white/70"
                     >
                       {showPassword ? (
-                        <FiEyeOff className="w-4.5 h-4.5" />
+                        <FiEyeOff className="w-4 h-4" />
                       ) : (
-                        <FiEye className="w-4.5 h-4.5" />
+                        <FiEye className="w-4 h-4" />
                       )}
                     </button>
                   )}
@@ -112,32 +114,14 @@ export default function RegisterPage() {
               </div>
             ))}
 
-            {/* Password strength hint */}
-            {form.password.length > 0 && (
-              <div className="flex gap-1 pt-0.5">
-                {[1, 2, 3, 4].map((i) => {
-                  const strength = Math.min(Math.floor(form.password.length / 3), 4);
-                  const colors = ["bg-red-500", "bg-orange-400", "bg-yellow-400", "bg-emerald-400"];
-                  return (
-                    <div
-                      key={i}
-                      className={`h-0.5 flex-1 rounded-full transition-all duration-300 ${
-                        i <= strength ? colors[strength - 1] : "bg-white/10"
-                      }`}
-                    />
-                  );
-                })}
-              </div>
-            )}
-
             {/* CTA */}
             <button
               type="submit"
-              className="group relative mt-2 w-full overflow-hidden rounded-xl bg-violet-600 py-3 text-sm font-medium text-white transition-all duration-200 hover:bg-violet-500 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:ring-offset-2 focus:ring-offset-[#0e0e10]"
+              className="w-full rounded-lg bg-white text-black py-3 text-sm font-medium hover:bg-white/90 transition"
             >
-              <span className="relative z-10 flex items-center justify-center gap-2">
+              <span className="flex items-center justify-center gap-2">
                 Create Account
-                <FiArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+                <FiArrowRight className="w-4 h-4" />
               </span>
             </button>
           </form>
@@ -145,27 +129,27 @@ export default function RegisterPage() {
           {/* Divider */}
           <div className="my-6 flex items-center gap-3">
             <div className="h-px flex-1 bg-white/[0.06]" />
-            <span className="text-xs text-white/25">or continue with</span>
+            <span className="text-xs text-white/30">
+              or continue with
+            </span>
             <div className="h-px flex-1 bg-white/[0.06]" />
           </div>
 
-          {/* OAuth */}
-          <div className="grid grid-cols-2 gap-3">
-            <button
-              type="button"
-              className="flex items-center justify-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.03] py-2.5 text-sm text-white/60 transition-all duration-200 hover:border-white/[0.15] hover:bg-white/[0.06] hover:text-white/80 active:scale-[0.98]"
-            >
-              <FcGoogle className="w-4 h-4" />
-              Google
-            </button>
-          </div>
+          {/* Google */}
+          <button
+            type="button"
+            className="w-full flex items-center justify-center gap-2 rounded-lg border border-white/[0.08] py-2.5 text-sm text-white/70 hover:bg-white/[0.04]"
+          >
+            <FcGoogle className="w-4 h-4" />
+            Continue with Google
+          </button>
 
           {/* Footer */}
-          <p className="mt-6 text-center text-xs text-white/30">
+          <p className="mt-6 text-center text-xs text-white/40">
             Already have an account?{" "}
-            <a href="#" className="text-violet-400 hover:text-violet-300 transition-colors">
+            <Link href="/login" className="text-white hover:underline">
               Sign in
-            </a>
+            </Link>
           </p>
         </div>
       </div>

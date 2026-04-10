@@ -1,4 +1,6 @@
-const BASE_URL = "http://localhost:8000/api/users"; // change if needed
+import { env } from "@/env";
+
+const BASE_URL = env.BASE_URL
 
 export const api = {
   login: async (data: { email: string; password: string }) => {

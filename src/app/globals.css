@@ -128,3 +128,9 @@
     @apply font-sans;
   }
 }
+
+
+/* Force Poppins globally */
+html {
+  font-family: var(--font-poppins), sans-serif;
+}
