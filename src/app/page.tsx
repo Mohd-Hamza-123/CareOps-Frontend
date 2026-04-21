@@ -12,14 +12,29 @@ import {
   FiBarChart2,
 } from "react-icons/fi";
 import Link from "next/link";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { useQuery } from "@tanstack/react-query";
+import { api } from "@/lib/api";
+import { useRouter } from "next/navigation";
 
 export default function HomePage() {
+  const router = useRouter();
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ['me'],
+    queryFn: api.getMe,
+    retry: false, // don't spam if unauthorized
+    staleTime: 1000 * 60 * 5, // 5 min cache
+  });
+
+  // Optional: debugging
+  // console.log("User:", data?.user);
+
   return (
     <>
       <header>
         <Navbar />
       </header>
-      <div className="min-h-screen bg-background text-foreground">
+      <div className="min-h-screen bg-background text-foreground mt-4">
         {/* HERO */}
         <section className="py-20 px-6 text-center max-w-5xl mx-auto">
           <h1 className="text-4xl md:text-6xl font-bold leading-tight">
@@ -33,13 +48,13 @@ export default function HomePage() {
           </p>
 
           <div className="mt-8 flex justify-center gap-4">
-            <Link href="/onboarding">
+            <Link href="/dashboard" className="cursor-pointer">
               <Button size="lg">Get Started</Button>
             </Link>
 
-            <Link href="/dashboard">
+            <Link href="/register">
               <Button variant="outline" size="lg">
-                View Dashboard
+                Sign Up
               </Button>
             </Link>
           </div>
@@ -111,22 +126,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* CTA */}
-        <section className="py-20 px-6 text-center bg-primary text-primary-foreground">
-          <h2 className="text-3xl font-semibold">
-            Ready to Simplify Your Operations?
-          </h2>
-
-          <p className="mt-4">
-            Start your workspace and take full control of your business.
-          </p>
-
-          <Link href="/onboarding">
-            <Button className="mt-6 bg-white text-black hover:bg-gray-200">
-              Create Workspace
-            </Button>
-          </Link>
-        </section>
+   
       </div>
     </>
 
@@ -198,8 +198,7 @@ export function Navbar() {
             <Link
               key={link.name}
               href={link.href}
-              className="text-sm text-muted-foreground hover:text-foreground transition"
-            >
+              className="text-sm text-muted-foreground hover:text-foreground transition">
               {link.name}
             </Link>
           ))}
@@ -207,11 +206,13 @@ export function Navbar() {
 
         {/* Desktop Buttons */}
         <div className="hidden md:flex items-center gap-3">
+          <ThemeToggle />
           <Button variant="ghost" asChild>
             <Link href="/login">Login</Link>
           </Button>
           <Button asChild>
-            <Link href="/signup">Get Started</Link>
+
+            <Link href="/dashboard">Get Started</Link>
           </Button>
         </div>
 
@@ -239,11 +240,12 @@ export function Navbar() {
           ))}
 
           <div className="flex flex-col gap-2 pt-4">
+            <ThemeToggle />
             <Button variant="ghost" asChild>
               <Link href="/login">Login</Link>
             </Button>
             <Button asChild>
-              <Link href="/signup">Get Started</Link>
+              <Link href="/register">Get Started</Link>
             </Button>
           </div>
         </div>

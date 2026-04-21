@@ -1,12 +1,35 @@
 "use client";
 
+import Link from "next/link";
+import { FiBell } from "react-icons/fi";
 import { ThemeToggle } from "./ThemeToggle";
 import { Button } from "@/components/ui/button";
-import { FiBell } from "react-icons/fi";
-// import { Avatar, AvatarFallback } 
-import Link from "next/link";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { api } from "@/lib/api";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+
 
 export function DashboardNavbar() {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const logoutMutation = useMutation({
+    mutationFn: api.logout,
+    onSuccess: (data) => {
+      router.push("/")
+      console.log(data)
+      queryClient.clear() // queryClient.clear() wipes everything in React Query
+    },
+    onError: (error) => {
+      console.error(error)
+      toast.error(error?.message || "Something went wrong")
+    }
+  })
+
+  const handleLogout = () => {
+    logoutMutation.mutate()
+  }
+
   return (
     <header className="w-full border-b bg-background px-6 py-3 flex items-center justify-between">
       {/* LEFT: LOGO / TITLE */}
@@ -41,7 +64,7 @@ export function DashboardNavbar() {
         </div>
 
         {/* LOGOUT */}
-        <Button variant="destructive" size="sm">
+        <Button variant="destructive" size="sm" onClick={handleLogout} className="cursor-pointer" disabled={logoutMutation.isPending}>
           Logout
         </Button>
       </div>

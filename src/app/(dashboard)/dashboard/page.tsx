@@ -1,11 +1,12 @@
 "use client";
 
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { FiCalendar, FiInbox, FiAlertCircle, FiFileText } from "react-icons/fi";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { FiCalendar, FiInbox, FiAlertCircle, FiFileText } from "react-icons/fi";
 
 export default function DashboardPage() {
+
   return (
     <div className="p-6 space-y-6">
       {/* HEADER */}
