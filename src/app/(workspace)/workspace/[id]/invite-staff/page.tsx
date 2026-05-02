@@ -20,6 +20,7 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { Trash2 } from "lucide-react";
+import { useParams, useRouter } from "next/navigation";
 
 interface Staff {
     id: string;
@@ -28,6 +29,11 @@ interface Staff {
 }
 
 export default function StaffPage() {
+
+    const router = useRouter()
+    const params = useParams()
+    
+    const { id: workspaceId } = params;
     const [staffList, setStaffList] = useState<Staff[]>([]);
     const [email, setEmail] = useState("");
     const [role, setRole] = useState("STAFF");
@@ -53,7 +59,7 @@ export default function StaffPage() {
 
     const handleSave = async () => {
         console.log("Staff:", staffList);
-
+        router.push(`/workspace/${workspaceId}/activate`)
         // TODO: API call
     };
 

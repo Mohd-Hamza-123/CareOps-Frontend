@@ -16,9 +16,10 @@ export default function OnboardingLayout({
     const { id: workspaceId } = params;
     const steps = [
         { name: "Communication", path: `/workspace/${workspaceId}/setup-communication` },
-        { name: "Contact Form", path: `/workspace/${workspaceId}/setup-forms` },
+        { name: "Contact Form", path: `/workspace/${workspaceId}/create-contact-form` },
         { name: "Bookings", path: `/workspace/${workspaceId}/bookings` },
-        { name: "Setup Inventory", path: `/workspace/${workspaceId}/setup-inventory` },
+        { name: "Booking Forms", path: `/workspace/${workspaceId}/setup-booking-forms` },
+        { name: "setup Inventory", path: `/workspace/${workspaceId}/setup-inventory` },
         { name: "Invite Staff", path: `/workspace/${workspaceId}/invite-staff` },
         { name: "Activate", path: `/workspace/${workspaceId}/activate` },
     ];
@@ -28,7 +29,7 @@ export default function OnboardingLayout({
     );
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-background via-muted/30 to-background">
+        <div className="min-h-screen bg-linear-to-br from-background via-muted/30 to-background">
             {/* TOP BAR */}
             <div className="max-w-4xl mx-auto px-6 pt-8">
                 <div className="flex justify-between text-sm mb-3">
@@ -45,10 +46,7 @@ export default function OnboardingLayout({
                     {steps.map((_, i) => (
                         <div
                             key={i}
-                            className={`h-2 flex-1 rounded-full transition-all duration-300 ${i <= currentStepIndex
-                                ? "bg-primary"
-                                : "bg-muted"
-                                }`}
+                            className={`h-2 flex-1 rounded-full transition-all duration-300 ${i <= currentStepIndex ? "bg-primary" : "bg-muted"}`}
                         />
                     ))}
                 </div>

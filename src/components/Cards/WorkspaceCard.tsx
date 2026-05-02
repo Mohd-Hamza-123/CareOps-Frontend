@@ -14,21 +14,43 @@ import {
     AlertDialogTitle,
     AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { api } from '@/lib/api';
+import { toast } from 'sonner';
 
-function WorkspaceCard({ ws, onDelete }: { ws: any, onDelete?: (id: number) => void }) {
+function WorkspaceCard({ ws }: { ws: any }) {
 
     const router = useRouter();
+    const queryClient = useQueryClient()
 
     const handleOpen = (id: number, status: string) => {
         if (status === "active") {
             router.push(`/workspace/${id}`);
         } else {
-            router.push(`/workspace/${id}/create-workspace`);
+            router.push(`/workspace/${id}/setup-communication`);
         }
     }
 
+    const mutation = useMutation({
+        mutationFn: api.deleteWorkspace,
+        onSuccess: (data,workspaceId) => {
+            console.log(workspaceId)
+            toast.success(data?.message || "Workspace deleted successfully");
+            queryClient.setQueryData(["workspaces"], (oldData: any) => {
+                console.log(oldData)
+                const newData = oldData?.data?.filter((item : any)=> item.id !== workspaceId)
+                console.log(newData) 
+                return newData 
+            })
+        },
+        onError: (err) => {
+            console.log(err)
+            toast.error(err.message);
+        }
+    })
+
     const handleDelete = () => {
-        onDelete?.(ws.id);
+        mutation.mutate(ws.id)
     }
 
     return (

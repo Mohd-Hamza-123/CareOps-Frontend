@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { CheckCircle, XCircle } from "lucide-react";
 import {
     Card,
     CardContent,
@@ -9,9 +11,9 @@ import {
     CardTitle,
     CardDescription,
 } from "@/components/ui/card";
-import { CheckCircle, XCircle } from "lucide-react";
 
 // MOCK STATE (replace with API)
+
 const mockStatus = {
     hasChannel: true,
     hasService: true,
@@ -19,6 +21,7 @@ const mockStatus = {
 };
 
 export default function ActivatePage() {
+    const router = useRouter()
     const [status, setStatus] = useState(mockStatus);
     const [loading, setLoading] = useState(false);
 
@@ -34,7 +37,7 @@ export default function ActivatePage() {
 
         try {
             console.log("Activating workspace...");
-
+            router.push(`/dashboard`)
             // TODO: API call
             // await fetch("/api/workspace/activate", {...})
 

@@ -1,4 +1,5 @@
 import { env } from "@/env";
+import { Field } from "@/types";
 
 
 const BASE_URL = env.BASE_URL;
@@ -36,7 +37,6 @@ export const api = {
       throw new Error(message);
     }
   },
-
   register: async (data: { name: string; email: string; password: string }) => {
     try {
       const res = await fetch(`${BASE_URL}/users/register`, {
@@ -51,7 +51,6 @@ export const api = {
       throw new Error("Network error. Please check your connection.");
     }
   },
-
   logout: async () => {
     try {
       const res = await fetch(`${BASE_URL}/users/logout`, {
@@ -64,7 +63,6 @@ export const api = {
       throw new Error("Network error. Please check your connection.");
     }
   },
-
   getMe: async () => {
     try {
       const res = await fetch(`${BASE_URL}/users/me`, {
@@ -107,6 +105,31 @@ export const api = {
       throw new Error("Network error. Please check your connection.");
     }
   },
+  deleteWorkspace: async (id: number) => {
+    try {
+      const res = await fetch(`${BASE_URL}/workspaces/${id}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+      return await handleResponse(res);
+    } catch (error) {
+      console.error(error)
+      const message = error instanceof Error ? error.message : "Something went wrong";
+      throw new Error(message);
+    }
+  },
+  getCommunicationChannels: async (workspaceId: number) => {
+    try {
+      const res = await fetch(`${BASE_URL}/workspaces/${workspaceId}/communication-channels`, {
+        credentials: 'include'
+      })
+      return await handleResponse(res)
+    } catch (error) {
+      console.error(error)
+      const message = error instanceof Error ? error.message : "Something went wrong";
+      throw new Error(message);
+    }
+  },
   createCommunicationChannel: async (data: {
     isActive: boolean;
     type: string;
@@ -119,11 +142,66 @@ export const api = {
         credentials: "include",
         body: JSON.stringify(data)
       })
-      return await handleResponse(res)
+      return await handleResponse(res);
     } catch (error) {
       console.log(error)
-      throw new Error("Network error. Please check your connection.");
+      const message = error instanceof Error ? error.message : "Something went wrong";
+      throw new Error(message);
     }
 
-  }
-};
+  },
+  getContactForm: async (workspaceId: number) => {
+    try {
+      const res = await fetch(`${BASE_URL}/workspaces/${workspaceId}/contact-forms`, {
+        credentials: 'include'
+      })
+      return await handleResponse(res)
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Something went wrong";
+      console.log(message)
+      throw new Error(message);
+    }
+  },
+  createContactForm: async (workspaceId: number, communicationChannelId: number, name: string, autoReply: boolean,formType : string) => {
+    try {
+      const res = await fetch(`${BASE_URL}/workspaces/${workspaceId}/contact-forms`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ communicationChannelId, name, autoReply , formType })
+      })
+      return await handleResponse(res)
+    } catch (error) {
+      console.error(error)
+      const message = error instanceof Error ? error.message : "Something went wrong";
+      throw new Error(message);
+    }
+  },
+  getFormFields: async (workspaceId: number, formId: number) => {
+    try {
+      const res = await fetch(`${BASE_URL}/workspaces/${workspaceId}/contact-forms/${formId}/form-fields`, {
+        credentials: 'include'
+      })
+      return await handleResponse(res)
+    } catch (error) {
+      console.error(error)
+      const message = error instanceof Error ? error.message : "Something went wrong";
+      throw new Error(message);
+    }
+  },
+  createContactFormField : async({workspaceId, formId, field}: {workspaceId: number, formId: number, field: Field}) => {
+    try {
+      const res = await fetch(`${BASE_URL}/workspaces/${workspaceId}/contact-forms/${formId}/form-fields`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(field)
+      })
+      return await handleResponse(res)
+    } catch (error) {
+      console.error(error)
+      const message = error instanceof Error ? error.message : "Something went wrong";
+      throw new Error(message);
+    }
+  },
+}

@@ -5,6 +5,7 @@ import { api } from "@/lib/api";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner"
 import { useMutation } from "@tanstack/react-query";
 import { FiMail, FiLock, FiEye, FiEyeOff, FiArrowRight } from "react-icons/fi";
 
@@ -113,10 +114,11 @@ export default function LoginPage() {
             <Button
                 disabled={mutation.isPending}
                 type="submit"
-                className="w-full rounded-lg bg-white text-black py-5 text-sm font-medium hover:bg-white/90 transition"
-            >
+                className="w-full rounded-lg bg-white text-black py-5 text-sm font-medium hover:bg-white/90 transition">
                 <span className="flex items-center justify-center gap-2">
-                    login <FiArrowRight className="w-4 h-4" />
+                    {mutation.isPending ? <Spinner /> : <>
+                        login <FiArrowRight className="w-4 h-4" />
+                    </>}
                 </span>
             </Button>
         </form>

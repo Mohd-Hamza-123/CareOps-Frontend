@@ -19,7 +19,7 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 
 // MOCK DATA (replace with API)
 const mockForms = [
@@ -40,6 +40,7 @@ interface Mapping {
 
 export default function PostBookingFormsPage() {
     const params = useParams()
+    const router = useRouter()
     const { id: workspaceId } = params
     console.log(workspaceId)
     const [mappings, setMappings] = useState<Mapping[]>([]);
@@ -66,7 +67,7 @@ export default function PostBookingFormsPage() {
 
     const handleSave = async () => {
         console.log("Mappings:", mappings);
-
+        router.push(`/workspace/${workspaceId}/setup-inventory`)
         // TODO: send to backend
     };
 

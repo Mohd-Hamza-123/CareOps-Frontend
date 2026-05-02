@@ -1,230 +1,208 @@
 "use client";
 
 import { useState } from "react";
-
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
-    Card,
-    CardContent,
-    CardHeader,
-    CardTitle,
-    CardDescription,
-} from "@/components/ui/card";
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
+import { useParams, useRouter } from "next/navigation";
 
-const weekDays = [
-    "MONDAY",
-    "TUESDAY",
-    "WEDNESDAY",
-    "THURSDAY",
-    "FRIDAY",
-    "SATURDAY",
-    "SUNDAY",
-];
-
-interface Availability {
-    day: string;
-    isActive: boolean;
-    startTime: string;
-    endTime: string;
+enum WeekDay {
+    MONDAY = "MONDAY",
+    TUESDAY = "TUESDAY",
+    WEDNESDAY = "WEDNESDAY",
+    THURSDAY = "THURSDAY",
+    FRIDAY = "FRIDAY",
+    SATURDAY = "SATURDAY",
+    SUNDAY = "SUNDAY",
 }
 
-export default function BookingSetupPage() {
-    const [service, setService] = useState("");
+type Availability = {
+    day: WeekDay;
+    startTime: string;
+    endTime: string;
+    isActive: boolean;
+};
+
+export default function ServiceForm() {
+
+    const router = useRouter()
+    const params = useParams()
+    const { id: workspaceId } = params
     const [price, setPrice] = useState("");
+    const [open, setOpen] = useState(false);
     const [duration, setDuration] = useState("");
     const [location, setLocation] = useState("");
+    const [serviceName, setServiceName] = useState("");
     const [description, setDescription] = useState("");
+    const [availabilityList, setAvailabilityList] = useState<Availability[]>([]);
 
-    const [availability, setAvailability] = useState<Availability[]>(
-        weekDays.map((day) => ({
+
+    // dialog state
+    const [endTime, setEndTime] = useState("");
+    const [startTime, setStartTime] = useState("");
+    const [isActive, setIsActive] = useState(true);
+    const [day, setDay] = useState<WeekDay | "">("");
+
+    const addAvailability = () => {
+        if (!day || !startTime || !endTime) return;
+
+        // prevent duplicate day
+        const exists = availabilityList.find((a) => a.day === day);
+        if (exists) {
+            alert("Day already added");
+            return;
+        }
+
+        const newAvailability: Availability = {
             day,
-            isActive: day !== "SUNDAY",
-            startTime: "09:00",
-            endTime: "18:00",
-        }))
-    );
-
-    const updateAvailability = (
-        day: string,
-        key: keyof Availability,
-        value: any
-    ) => {
-        setAvailability((prev) =>
-            prev.map((a) =>
-                a.day === day ? { ...a, [key]: value } : a
-            )
-        );
-    };
-
-    const handleSave = async () => {
-        const slug = service.toLowerCase().replace(/\s+/g, "-");
-
-        const formattedAvailability = availability.map((a) => ({
-            day: a.day,
-            isActive: a.isActive,
-            startTime: a.startTime,
-            endTime: a.endTime,
-        }));
-
-        const payload = {
-            service,
-            price: Number(price),
-            duration: Number(duration),
-            location,
-            description,
-            slug,
-            availability: formattedAvailability,
+            startTime,
+            endTime,
+            isActive,
         };
 
-        console.log("Booking Setup:", payload);
+        setAvailabilityList((prev) => [...prev, newAvailability]);
 
-        // TODO: API call
+        // reset dialog
+        setDay("");
+        setStartTime("");
+        setEndTime("");
+        setIsActive(true);
+        setOpen(false);
+    };
+
+    const removeAvailability = (day: WeekDay) => {
+        setAvailabilityList((prev) => prev.filter((a) => a.day !== day));
     };
 
     return (
-        <Card className="max-w-3xl mx-auto">
-            <CardHeader>
-                <CardTitle>Setup Bookings</CardTitle>
-                <CardDescription>
-                    Define your services and availability
-                </CardDescription>
-            </CardHeader>
+        <div className="space-y-6">
+            {/* SERVICE FORM */}
+            <div className="space-y-4">
+                <Input
+                    placeholder="Service Name"
+                    value={serviceName}
+                    onChange={(e) => setServiceName(e.target.value)}
+                />
 
-            <CardContent className="space-y-6">
-                {/* SERVICE INFO */}
-                <div className="space-y-4">
-                    <div>
-                        <Label>Service Name</Label>
-                        <Input
-                            placeholder="Dental Checkup"
-                            value={service}
-                            onChange={(e) =>
-                                setService(e.target.value)
-                            }
-                        />
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-4">
-                        <div>
-                            <Label>Price</Label>
-                            <Input
-                                type="number"
-                                placeholder="500"
-                                value={price}
-                                onChange={(e) =>
-                                    setPrice(e.target.value)
-                                }
-                            />
-                        </div>
-
-                        <div>
-                            <Label>Duration (minutes)</Label>
-                            <Input
-                                type="number"
-                                placeholder="30"
-                                value={duration}
-                                onChange={(e) =>
-                                    setDuration(e.target.value)
-                                }
-                            />
-                        </div>
-                    </div>
-
-                    <div>
-                        <Label>Location</Label>
-                        <Input
-                            placeholder="Clinic Address"
-                            value={location}
-                            onChange={(e) =>
-                                setLocation(e.target.value)
-                            }
-                        />
-                    </div>
-
-                    <div>
-                        <Label>Description</Label>
-                        <Textarea
-                            placeholder="Describe your service..."
-                            value={description}
-                            onChange={(e) =>
-                                setDescription(e.target.value)
-                            }
-                        />
-                    </div>
+                <div className="flex gap-4">
+                    <Input
+                        placeholder="Price"
+                        value={price}
+                        onChange={(e) => setPrice(e.target.value)}
+                    />
+                    <Input
+                        placeholder="Duration (minutes)"
+                        value={duration}
+                        onChange={(e) => setDuration(e.target.value)}
+                    />
                 </div>
 
-                {/* AVAILABILITY */}
-                <div>
-                    <h3 className="font-semibold mb-3">
-                        Weekly Availability
-                    </h3>
+                <Input
+                    placeholder="Location"
+                    value={location}
+                    onChange={(e) => setLocation(e.target.value)}
+                />
 
-                    <div className="space-y-3">
-                        {availability.map((day) => (
-                            <div
-                                key={day.day}
-                                className="flex items-center justify-between border rounded-lg p-3"
-                            >
-                                <div className="w-28 font-medium">
-                                    {day.day}
-                                </div>
+                <textarea
+                    className="w-full p-2 rounded-md bg-black border"
+                    placeholder="Description"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                />
+            </div>
 
-                                <div className="flex items-center gap-3">
-                                    <Switch
-                                        checked={day.isActive}
-                                        onCheckedChange={(val) =>
-                                            updateAvailability(
-                                                day.day,
-                                                "isActive",
-                                                val
-                                            )
-                                        }
-                                    />
+            {/* AVAILABILITY SECTION */}
+            <div className="space-y-4">
+                <h2 className="text-lg font-semibold">Availability</h2>
 
-                                    <Input
-                                        type="time"
-                                        value={day.startTime}
-                                        disabled={!day.isActive}
-                                        onChange={(e) =>
-                                            updateAvailability(
-                                                day.day,
-                                                "startTime",
-                                                e.target.value
-                                            )
-                                        }
-                                        className="w-28"
-                                    />
+                {/* Add Button */}
+                <Dialog open={open} onOpenChange={setOpen}>
+                    <DialogTrigger asChild>
+                        <Button>Add Availability</Button>
+                    </DialogTrigger>
 
-                                    <span>-</span>
+                    <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle>Add Availability</DialogTitle>
+                        </DialogHeader>
 
-                                    <Input
-                                        type="time"
-                                        value={day.endTime}
-                                        disabled={!day.isActive}
-                                        onChange={(e) =>
-                                            updateAvailability(
-                                                day.day,
-                                                "endTime",
-                                                e.target.value
-                                            )
-                                        }
-                                        className="w-28"
-                                    />
-                                </div>
+                        <div className="space-y-4">
+                            {/* Day */}
+                            <Select onValueChange={(val) => setDay(val as WeekDay)}>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Select Day" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {Object.values(WeekDay).map((d) => (
+                                        <SelectItem key={d} value={d}>
+                                            {d}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+
+                            {/* Time */}
+                            <div className="flex gap-4">
+                                <Input
+                                    type="time"
+                                    value={startTime}
+                                    onChange={(e) => setStartTime(e.target.value)}
+                                />
+                                <Input
+                                    type="time"
+                                    value={endTime}
+                                    onChange={(e) => setEndTime(e.target.value)}
+                                />
                             </div>
-                        ))}
-                    </div>
-                </div>
 
-                {/* SUBMIT */}
-                <Button onClick={handleSave} className="w-full">
-                    Save & Continue
-                </Button>
-            </CardContent>
-        </Card>
+                            {/* Active */}
+                            <div className="flex items-center justify-between">
+                                <span>Active</span>
+                                <Switch checked={isActive} onCheckedChange={setIsActive} />
+                            </div>
+
+                            <Button onClick={addAvailability} className="w-full">
+                                Save
+                            </Button>
+                        </div>
+                    </DialogContent>
+                </Dialog>
+
+                {/* LIST */}
+                <div className="space-y-2">
+                    {availabilityList.map((a) => (
+                        <div
+                            key={a.day}
+                            className="flex justify-between items-center border p-2 rounded"
+                        >
+                            <div>
+                                <p className="font-medium">{a.day}</p>
+                                <p className="text-sm text-gray-400">
+                                    {a.startTime} - {a.endTime}
+                                </p>
+                            </div>
+
+                            <Button
+                                variant="destructive"
+                                onClick={() => removeAvailability(a.day)}
+                            >
+                                Remove
+                            </Button>
+                        </div>
+                    ))}
+                </div>
+            </div>
+
+            {/* SUBMIT */}
+            <Button className="w-full" onClick={() => router.push(`/workspace/${workspaceId}/setup-booking-forms`) }>Save Service</Button>
+        </div>
     );
 }

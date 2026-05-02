@@ -10,6 +10,7 @@ import {
     CardHeader,
     CardTitle,
 } from "@/components/ui/card";
+import { useParams, useRouter } from "next/navigation";
 
 interface Resource {
     id: string;
@@ -19,6 +20,9 @@ interface Resource {
 }
 
 export default function InventoryPage() {
+    const params = useParams();
+    const { id: workspaceId } = params;
+    const router = useRouter();
     const [resources, setResources] = useState<Resource[]>([]);
     const [name, setName] = useState("");
     const [quantity, setQuantity] = useState("");
@@ -105,7 +109,7 @@ export default function InventoryPage() {
                     ))}
                 </div>
 
-                <Button className="w-full">
+                <Button className="w-full" onClick={()=> router.push(`/workspace/${workspaceId}/invite-staff`)} >
                     Save & Continue
                 </Button>
             </CardContent>

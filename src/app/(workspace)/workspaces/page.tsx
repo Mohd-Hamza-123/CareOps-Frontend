@@ -1,11 +1,13 @@
 "use client";
 
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { api } from "@/lib/api";
 import { FiPlus } from "react-icons/fi";
 import { useRouter } from "next/navigation";
-import { api } from "@/lib/api";
+import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Card, CardContent } from "@/components/ui/card";
+import WorkspaceCard from "@/components/Cards/WorkspaceCard";
 
 type Workspace = {
   id: number;
@@ -26,7 +28,7 @@ export default function Workspaces() {
   });
 
   const workspaces = data?.data || []
-  console.log(workspaces)
+  // console.log(workspaces)
 
   return (
     <div className="min-h-screen p-6">
@@ -43,10 +45,11 @@ export default function Workspaces() {
             </p>
           </div>
 
-          <Button onClick={() => router.push("/workspace/new")} className="cursor-pointer">
+          <Button onClick={() => router.push("/workspace/new")}>
             <FiPlus className="mr-2" />
-            New Workspace
+            Create Workspace
           </Button>
+         
         </div>
 
         {/* CONTENT */}
@@ -57,7 +60,7 @@ export default function Workspaces() {
         ) : (
           <div className="grid md:grid-cols-2 gap-4">
             {workspaces?.map((ws: any) => (
-              <WorkspaceCard ws={ws} />
+              <WorkspaceCard ws={ws} key={ws.id} />
             ))}
           </div>
         )}
@@ -80,7 +83,7 @@ function EmptyState() {
         Create your first workspace to get started
       </p>
 
-      <Button onClick={() => router.push("/onboarding/create-workspace")}>
+      <Button onClick={() => router.push("/workspace/new")}>
         <FiPlus className="mr-2" />
         Create Workspace
       </Button>
@@ -90,8 +93,6 @@ function EmptyState() {
 
 /* ================= Skeleton ================= */
 
-import { Skeleton } from "@/components/ui/skeleton"
-import WorkspaceCard from "@/components/Cards/WorkspaceCard";
 
 function WorkspacesSkeleton() {
   return (

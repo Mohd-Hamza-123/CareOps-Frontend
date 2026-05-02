@@ -1,9 +1,12 @@
 "use client"
 
+import { toast } from "sonner"
+import { api } from "@/lib/api"
 import { useState } from "react"
-import { useRouter, useParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
+import { useMutation } from "@tanstack/react-query"
+import { useRouter, useParams } from "next/navigation"
 import {
   Select,
   SelectContent,
@@ -11,9 +14,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { useMutation } from "@tanstack/react-query"
-import { api } from "@/lib/api"
-import { toast } from "sonner"
 
 type ChannelType = "EMAIL" | "SMS"
 
@@ -23,7 +23,6 @@ export default function SetupCommunicationChannel() {
   const params = useParams()
   const { id: workspaceId } = params
   const [isActive, setIsActive] = useState(true)
-  console.log(isActive)
   const [type, setType] = useState<ChannelType>("EMAIL")
 
   const mutation = useMutation({
@@ -31,10 +30,11 @@ export default function SetupCommunicationChannel() {
     onSuccess: (data) => {
       console.log(data)
       toast.success(data?.message || "Communication channel created successfully")
-      router.push(`/workspace/${workspaceId}/setup-forms`)
+      router.push(`/workspace/${workspaceId}/create-contact-form`)
     },
     onError: (error) => {
       console.log(error)
+      toast.error(error?.message || "Something went wrong")
     }
   })
 
