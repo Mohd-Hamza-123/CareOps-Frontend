@@ -5,6 +5,7 @@ import { api } from "@/lib/api"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
+import { Spinner } from "@/components/ui/spinner"
 import { useMutation } from "@tanstack/react-query"
 import { useRouter, useParams } from "next/navigation"
 import {
@@ -28,7 +29,7 @@ export default function SetupCommunicationChannel() {
   const mutation = useMutation({
     mutationFn: api.createCommunicationChannel,
     onSuccess: (data) => {
-      console.log(data)
+      // console.log(data)
       toast.success(data?.message || "Communication channel created successfully")
       router.push(`/workspace/${workspaceId}/create-contact-form`)
     },
@@ -56,8 +57,7 @@ export default function SetupCommunicationChannel() {
 
         <Select
           value={type}
-          onValueChange={(val: ChannelType) => setType(val)}
-        >
+          onValueChange={(val: ChannelType) => setType(val)}>
           <SelectTrigger className="w-full h-12 bg-zinc-900 border border-zinc-800">
             <SelectValue />
           </SelectTrigger>
@@ -95,7 +95,7 @@ export default function SetupCommunicationChannel() {
         disabled={mutation.isPending}
         className="w-full h-12 bg-black hover:bg-zinc-800 text-white"
       >
-        {mutation.isPending ? "Saving..." : "Continue"}
+        {mutation.isPending ? <Spinner/> : "Continue"}
       </Button>
 
     </div>

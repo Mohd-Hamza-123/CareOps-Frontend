@@ -8,11 +8,15 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-
+import { queryKeys } from "@/lib/query-keys";
+import { User } from "@/types";
 
 export function DashboardNavbar() {
+  
   const router = useRouter();
   const queryClient = useQueryClient();
+  const user = queryClient.getQueryData(queryKeys.auth.me) as User | undefined;
+
   const logoutMutation = useMutation({
     mutationFn: api.logout,
     onSuccess: (data) => {
@@ -53,13 +57,8 @@ export function DashboardNavbar() {
 
         {/* USER */}
         <div className="flex items-center gap-2">
-          {/* <Avatar>
-            <AvatarFallback>H</AvatarFallback>
-          </Avatar> */}
-
           <div className="hidden md:block text-sm">
-            <p className="font-medium">Hamza</p>
-            <p className="text-muted-foreground text-xs">Admin</p>
+            <p className="font-medium">{user?.name}</p>
           </div>
         </div>
 

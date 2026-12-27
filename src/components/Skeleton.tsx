@@ -1,6 +1,6 @@
 import { Skeleton } from "@/components/ui/skeleton"
 
-export default function DashboardLoading() {
+export default function DashboardSkeleton() {
   return (
     <div className="p-6 space-y-6">
 

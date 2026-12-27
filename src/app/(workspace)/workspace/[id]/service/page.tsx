@@ -1,6 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { toast } from "sonner";
+import { api } from "@/lib/api";
+import { useEffect, useState } from "react";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
+import { Spinner } from "@/components/ui/spinner";
+import { Textarea } from "@/components/ui/textarea";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { useParams, useRouter } from "next/navigation";
+import { useForm, useFieldArray } from "react-hook-form";
+import { Availability, WeekDay } from "@/types/workspace";
 import {
     Dialog,
     DialogContent,
@@ -8,67 +19,95 @@ import {
     DialogTitle,
     DialogTrigger,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
-import { useParams, useRouter } from "next/navigation";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
 
-enum WeekDay {
-    MONDAY = "MONDAY",
-    TUESDAY = "TUESDAY",
-    WEDNESDAY = "WEDNESDAY",
-    THURSDAY = "THURSDAY",
-    FRIDAY = "FRIDAY",
-    SATURDAY = "SATURDAY",
-    SUNDAY = "SUNDAY",
-}
 
-type Availability = {
-    day: WeekDay;
-    startTime: string;
-    endTime: string;
-    isActive: boolean;
+type FormValues = {
+    price: string;
+    duration: string;
+    location: string;
+    service: string;
+    description: string;
+    availabilityList: Availability[];
 };
 
 export default function ServiceForm() {
 
-    const router = useRouter()
-    const params = useParams()
-    const { id: workspaceId } = params
-    const [price, setPrice] = useState("");
+    const router = useRouter();
+    const params = useParams();
+    const { id: workspaceId } = params;
+
     const [open, setOpen] = useState(false);
-    const [duration, setDuration] = useState("");
-    const [location, setLocation] = useState("");
-    const [serviceName, setServiceName] = useState("");
-    const [description, setDescription] = useState("");
-    const [availabilityList, setAvailabilityList] = useState<Availability[]>([]);
-
-
     // dialog state
     const [endTime, setEndTime] = useState("");
     const [startTime, setStartTime] = useState("");
     const [isActive, setIsActive] = useState(true);
     const [day, setDay] = useState<WeekDay | "">("");
 
+    const { handleSubmit, register, control, reset } = useForm<FormValues>({
+        defaultValues: {
+            price: "",
+            duration: "",
+            location: "",
+            service: "",
+            description: "",
+            availabilityList: [],
+        },
+    });
+
+    const { append, remove, fields } = useFieldArray({
+        control,
+        name: "availabilityList",
+    });
+
+    const { data, error, isError } = useQuery({
+        queryKey: ["workspace", workspaceId],
+        queryFn: async () => api.getServices(Number(workspaceId)),
+    });
+
+    useEffect(() => {
+        if (isError) {
+            toast.error(error instanceof Error ? error.message : "Something went wrong");
+        }
+    }, [])
+
+    const services = data?.data || []
+    console.log(services)
+
+    const mutation = useMutation({
+        mutationFn: async (data: any) => api.createService(Number(workspaceId), data),
+        onSuccess: (data) => {
+            // console.log(data)
+            reset()
+        },
+        onError: (err) => {
+            // console.log(err)
+            toast.error(err.message)
+        }
+    });
+
+
     const addAvailability = () => {
         if (!day || !startTime || !endTime) return;
 
-        // prevent duplicate day
-        const exists = availabilityList.find((a) => a.day === day);
+        const exists = fields.find((a) => a.day === day);
         if (exists) {
-            alert("Day already added");
+            toast.error("Day already added");
             return;
         }
 
-        const newAvailability: Availability = {
+        append({
             day,
             startTime,
             endTime,
             isActive,
-        };
-
-        setAvailabilityList((prev) => [...prev, newAvailability]);
+        });
 
         // reset dialog
         setDay("");
@@ -78,44 +117,30 @@ export default function ServiceForm() {
         setOpen(false);
     };
 
-    const removeAvailability = (day: WeekDay) => {
-        setAvailabilityList((prev) => prev.filter((a) => a.day !== day));
+    const onSubmit = (data: FormValues) => {
+        // console.log(data);
+        const availability = data.availabilityList
+        delete data.availabilityList
+        mutation.mutate({ availability, service: data });
     };
 
     return (
-        <div className="space-y-6">
+        <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
             {/* SERVICE FORM */}
             <div className="space-y-4">
-                <Input
-                    placeholder="Service Name"
-                    value={serviceName}
-                    onChange={(e) => setServiceName(e.target.value)}
-                />
+                <Input placeholder="Service Name" {...register("service")} />
 
                 <div className="flex gap-4">
-                    <Input
-                        placeholder="Price"
-                        value={price}
-                        onChange={(e) => setPrice(e.target.value)}
-                    />
-                    <Input
-                        placeholder="Duration (minutes)"
-                        value={duration}
-                        onChange={(e) => setDuration(e.target.value)}
-                    />
+                    <Input placeholder="Price" {...register("price")} />
+                    <Input placeholder="Duration (minutes)" {...register("duration")} />
                 </div>
 
-                <Input
-                    placeholder="Location"
-                    value={location}
-                    onChange={(e) => setLocation(e.target.value)}
-                />
+                <Input placeholder="Location" {...register("location")} />
 
-                <textarea
+                <Textarea
                     className="w-full p-2 rounded-md bg-black border"
                     placeholder="Description"
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
+                    {...register("description")}
                 />
             </div>
 
@@ -123,10 +148,10 @@ export default function ServiceForm() {
             <div className="space-y-4">
                 <h2 className="text-lg font-semibold">Availability</h2>
 
-                {/* Add Button */}
+                {/* Dialog */}
                 <Dialog open={open} onOpenChange={setOpen}>
                     <DialogTrigger asChild>
-                        <Button>Add Availability</Button>
+                        <Button type="button">Add Availability</Button>
                     </DialogTrigger>
 
                     <DialogContent>
@@ -169,7 +194,7 @@ export default function ServiceForm() {
                                 <Switch checked={isActive} onCheckedChange={setIsActive} />
                             </div>
 
-                            <Button onClick={addAvailability} className="w-full">
+                            <Button type="button" onClick={addAvailability} className="w-full">
                                 Save
                             </Button>
                         </div>
@@ -178,9 +203,9 @@ export default function ServiceForm() {
 
                 {/* LIST */}
                 <div className="space-y-2">
-                    {availabilityList.map((a) => (
+                    {fields.map((a, index) => (
                         <div
-                            key={a.day}
+                            key={a.id}
                             className="flex justify-between items-center border p-2 rounded"
                         >
                             <div>
@@ -191,8 +216,9 @@ export default function ServiceForm() {
                             </div>
 
                             <Button
+                                type="button"
                                 variant="destructive"
-                                onClick={() => removeAvailability(a.day)}
+                                onClick={() => remove(index)}
                             >
                                 Remove
                             </Button>
@@ -202,7 +228,14 @@ export default function ServiceForm() {
             </div>
 
             {/* SUBMIT */}
-            <Button className="w-full" onClick={() => router.push(`/workspace/${workspaceId}/setup-booking-forms`) }>Save Service</Button>
-        </div>
+            <Button className="w-full" type="submit" disabled={mutation.isPending}>
+                {mutation.isPending ? <Spinner /> : "Save Service"}
+            </Button>
+            <Button
+                className="w-full"
+                onClick={() => router.push(`/workspace/${workspaceId}/setup-booking-forms`)} >
+                continue
+            </Button>
+        </form>
     );
 }

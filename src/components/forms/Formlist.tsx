@@ -4,20 +4,18 @@ import { useState } from "react";
 import FieldList from "./FieldList";
 import { Button } from "../ui/button";
 import { FileText } from "lucide-react";
-import { useRouter } from "next/navigation";
 import FormBuilderModal from "./FormBuilder";
 import { useQuery } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent } from "@/components/ui/card";
 
-export default function FormList({ workspaceId }: { workspaceId: number }) {
-
-  const router = useRouter()
+export default function FormList({ workspaceId , type }: { workspaceId: number , type : "CONTACT" | "BOOKING" }) {
+  
   const [viewForm, setViewForm] = useState(null);
   const [selectedForm, setSelectedForm] = useState<any>(null);
   const { data, isLoading } = useQuery({
     queryKey: ["forms"],
-    queryFn: () => api.getContactForm(workspaceId),
+    queryFn: () => api.getForm(workspaceId,type),
   });
 
   const forms = data?.forms || []
@@ -33,10 +31,10 @@ export default function FormList({ workspaceId }: { workspaceId: number }) {
     )
   }
 
-  if (!data || data.length === 0) {
+  if (!data || forms.length === 0) {
     return (
       <div className="text-center py-10 text-muted-foreground">
-        No forms created yet.
+        No forms created yet. Create atleast one form to get started.
       </div>
     );
   }
@@ -79,9 +77,7 @@ export default function FormList({ workspaceId }: { workspaceId: number }) {
         </Card>
       ))}
 
-      <div className="flex justify-center">
-        <Button className="w-full" onClick={() => router.push(`/workspace/${workspaceId}/bookings`)}>Continue</Button>
-      </div>
+      
     </div>
   );
 }

@@ -1,158 +1,257 @@
+
 "use client";
 
-import { useState } from "react";
-import { FcGoogle } from "react-icons/fc";
-import { useAuth } from "@/hooks/useAuth";
-import { FiUser, FiMail, FiLock, FiEye, FiEyeOff, FiArrowRight } from "react-icons/fi";
 import Link from "next/link";
+import { toast } from "sonner";
+import { api } from "@/lib/api";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useMutation } from "@tanstack/react-query";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+
+import {
+  signupSchema,
+  type SignupInput,
+} from "@/lib/schemas/auth.schema";
+
+import {
+  User,
+  Mail,
+  Lock,
+  Eye,
+  EyeOff,
+  ArrowRight,
+  UserRound,
+} from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Spinner } from "@/components/ui/spinner";
+import { ApiError } from "@/lib/api-error";
+import { getApiErrorMessage } from "@/lib/api-utils";
 
 export default function RegisterPage() {
 
-  const { register } = useAuth();
+  const router = useRouter();
+
   const [showPassword, setShowPassword] = useState(false);
   const [focused, setFocused] = useState<string | null>(null);
-  const [form, setForm] = useState({ name: "", email: "", password: "" });
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-  };
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<SignupInput>({
+    resolver: zodResolver(signupSchema),
+    mode: "onTouched",
+    defaultValues: {
+      name: "",
+      email: "",
+      password: "",
+    },
+  });
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    register(form.name, form.email, form.password);
+  const mutation = useMutation({
+    mutationFn: api.register,
+    onSuccess: () => {
+      toast.success("Account created successfully");
+      router.push("/login");
+    },
+    onError: (error: unknown) => {
+      toast.error(
+        error instanceof ApiError
+          ? getApiErrorMessage(error)
+          : "An unexpected error occurred. Please try again later."
+      );
+    },
+  });
+
+  const onSubmit = (data: SignupInput) => {
+    mutation.mutate(data);
   };
 
   const fields = [
     {
       id: "name",
       label: "Full Name",
-      type: "text",
       placeholder: "Jane Doe",
-      icon: <FiUser className="w-5 h-5" />,
+      icon: User,
     },
     {
       id: "email",
-      label: "Email",
-      type: "email",
+      label: "Email Address",
       placeholder: "jane@example.com",
-      icon: <FiMail className="w-5 h-5" />,
+      icon: Mail,
     },
     {
       id: "password",
       label: "Password",
-      type: showPassword ? "text" : "password",
-      placeholder: "Min. 8 characters",
-      icon: <FiLock className="w-5 h-5" />,
+      placeholder: "Minimum 8 characters",
+      icon: Lock,
     },
-  ];
+  ] as const;
 
   return (
-    <div className="min-h-screen bg-[#0b0b0c] flex items-center justify-center px-4">
+    <>
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        noValidate
+        className="space-y-2"
+      >
+        {fields.map(({ id, label, placeholder, icon: Icon }) => {
+          const field = register(id);
 
-      <div className="w-full max-w-md">
+          return (
+            <div key={id} className="space-y-1.5">
 
-        {/* Header */}
-        <div className="mb-8 text-center">
-          <h1 className="text-2xl font-semibold tracking-tight text-white">
-            Create an account
-          </h1>
-          <p className="mt-1 text-sm text-white/40">
-            Start managing your business with CareOps
-          </p>
-        </div>
+              <Label
+                htmlFor={id}
+                className="text-[13px] font-medium text-zinc-300"
+              >
+                {label}
+              </Label>
 
-        {/* Card */}
-        <div className="rounded-xl border border-white/[0.06] bg-[#0b0b0c] p-6">
+              <div
+                className={`
+                  flex h-10 items-center rounded-xl border
+                  bg-[#18181b] transition-all duration-200
+                  ${errors[id]
+                    ? "border-red-500/70"
+                    : focused === id
+                      ? "border-white/30 ring-2 ring-white/[0.06]"
+                      : "border-white/[0.08] hover:border-white/[0.16]"
+                  }
+                `}
+              >
+                <Icon className="ml-3.5 h-[17px] w-[17px] shrink-0 text-zinc-500" />
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {fields.map(({ id, label, type, placeholder, icon }) => (
-              <div key={id}>
-                <label className="mb-1 block text-xs text-white/50">
-                  {label}
-                </label>
+                <Input
+                  {...field}
+                  id={id}
+                  type={
+                    id === "password"
+                      ? showPassword
+                        ? "text"
+                        : "password"
+                      : id === "email"
+                        ? "email"
+                        : "text"
+                  }
+                  placeholder={placeholder}
+                  aria-invalid={!!errors[id]}
+                  onFocus={() => setFocused(id)}
+                  onBlur={(e) => {
+                    field.onBlur(e);
+                    setFocused(null);
+                  }}
+                  className="
+  h-full w-full min-w-0
+  !border-0 !bg-transparent
+  px-3 text-sm text-white
+  !shadow-none
+  placeholder:text-zinc-600
+  focus-visible:!border-0
+  focus-visible:!ring-0
+  focus-visible:!ring-offset-0
+  aria-[invalid=true]:!border-0
+  aria-[invalid=true]:!ring-0
+"
+                />
 
-                <div
-                  className={`
-                    flex items-center rounded-lg border transition-all
-                    ${focused === id
-                      ? "border-white/20 bg-white/[0.03]"
-                      : "border-white/[0.08] hover:border-white/[0.15]"
-                    }
-                  `}
-                >
-                  <span className="pl-3 text-white/30">
-                    {icon}
-                  </span>
-
-                  <input
-                    id={id}
-                    name={id}
-                    type={type}
-                    placeholder={placeholder}
-                    value={form[id as keyof typeof form]}
-                    onChange={handleChange}
-                    onFocus={() => setFocused(id)}
-                    onBlur={() => setFocused(null)}
-                    className="w-full bg-transparent py-3 px-3 text-sm text-white placeholder-white/20 outline-none"
-                    required
-                  />
-
-                  {id === "password" && (
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="pr-3 text-white/30 hover:text-white/70"
-                    >
-                      {showPassword ? (
-                        <FiEyeOff className="w-4 h-4" />
-                      ) : (
-                        <FiEye className="w-4 h-4" />
-                      )}
-                    </button>
-                  )}
-                </div>
+                {id === "password" && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="mr-1 h-7 w-7 shrink-0 text-zinc-500 hover:bg-white/[0.05] hover:text-white cursor-pointer"
+                  >
+                    {showPassword ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
+                  </Button>
+                )}
               </div>
-            ))}
 
-            {/* CTA */}
-            <button
-              type="submit"
-              className="w-full rounded-lg bg-white text-black py-3 text-sm font-medium hover:bg-white/90 transition"
-            >
-              <span className="flex items-center justify-center gap-2">
-                Create Account
-                <FiArrowRight className="w-4 h-4" />
-              </span>
-            </button>
-          </form>
+              {/* Validation Error */}
+              {errors[id] && (
+                <p className="text-xs text-red-400">
+                  {errors[id].message}
+                </p>
+              )}
 
-          {/* Divider */}
-          <div className="my-6 flex items-center gap-3">
-            <div className="h-px flex-1 bg-white/[0.06]" />
-            <span className="text-xs text-white/30">
-              or continue with
-            </span>
-            <div className="h-px flex-1 bg-white/[0.06]" />
-          </div>
+            </div>
+          );
+        })}
 
-          {/* Google */}
-          <button
-            type="button"
-            className="w-full flex items-center justify-center gap-2 rounded-lg border border-white/[0.08] py-2.5 text-sm text-white/70 hover:bg-white/[0.04]"
-          >
-            <FcGoogle className="w-4 h-4" />
-            Continue with Google
-          </button>
+        {/* Create Account */}
+        <Button
+          type="submit"
+          disabled={mutation.isPending || isSubmitting}
+          className="
+            mt-1 h-10 w-full rounded-xl
+            bg-white text-sm font-semibold text-black
+            hover:bg-zinc-200
+            transition-all duration-200
+            disabled:opacity-50
+          "
+        >
+          {mutation.isPending ? (
+            <>
+              <Spinner />
+              Creating Account...
+            </>
+          ) : (
+            <>
+              Create Account
+              <ArrowRight className="ml-2 h-4 w-4" />
+            </>
+          )}
+        </Button>
+      </form>
 
-          {/* Footer */}
-          <p className="mt-6 text-center text-xs text-white/40">
-            Already have an account?{" "}
-            <Link href="/login" className="text-white hover:underline">
-              Sign in
-            </Link>
-          </p>
-        </div>
+      {/* Divider */}
+      <div className="my-4 flex items-center gap-4">
+        <div className="h-px flex-1 bg-white/[0.08]" />
+
+        <span className="text-[11px] font-medium uppercase tracking-wider text-zinc-600">
+          Or
+        </span>
+
+        <div className="h-px flex-1 bg-white/[0.08]" />
       </div>
-    </div>
+
+      {/* Guest Login */}
+      <Button
+        type="button"
+        variant="outline"
+        className="
+          h-10 w-full rounded-xl
+          border-white/[0.1] bg-transparent
+          text-sm font-medium text-zinc-300
+          hover:border-white/20
+          hover:bg-white/[0.04] hover:text-white
+          transition-all duration-200
+        "
+      >
+        <UserRound className="mr-2 h-4 w-4" />
+        Login as Guest
+      </Button>
+
+      {/* Footer */}
+      <p className="mt-4 text-center text-sm text-zinc-500">
+        Already have an account?{" "}
+        <Link
+          href="/login"
+          className="font-medium text-white underline-offset-4 hover:underline"
+        >
+          Sign in
+        </Link>
+      </p>
+    </>
   );
 }

@@ -33,9 +33,11 @@ import { Card, CardContent } from "@/components/ui/card";
 
 export default function FieldList({ workspaceId, form, open, onClose }: { workspaceId: number, form: any, open: boolean, onClose: () => void }) {
 
+    const formId = form?.id
     const { data, isPending, isError, error } = useQuery({
-        queryKey: ['formFields', form?.id],
-        queryFn: () => api.getFormFields(workspaceId, form?.id),
+        queryKey: ['formFields', formId],
+        queryFn: () => api.getFormFields(workspaceId, formId as number),
+        enabled: Boolean(formId),
     })
 
     const fields = data?.fields || []
@@ -50,7 +52,7 @@ export default function FieldList({ workspaceId, form, open, onClose }: { worksp
                         </DialogTitle>
                     </DialogHeader>
 
-                    {/* 🔥 Scroll wrapper added */}
+                    {/*  Scroll wrapper  */}
                     <div className="flex-1 overflow-y-auto space-y-4 pr-2">
                         {fields.map((field: any, index: number) => (
                             <Card key={field.id}>

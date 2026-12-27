@@ -1,21 +1,18 @@
-import { env } from "@/env";
-import { Field } from "@/types";
 
+import { CreateFormType, Field } from "@/types";
 
-const BASE_URL = env.BASE_URL;
+import { ApiError } from "./api-error";
 
-const handleResponse = async (res: Response) => {
-  let data;
-
-  try {
-    data = await res.json();
-  } catch {
-    throw new Error("Invalid server response");
-  }
-  // console.log(data)
+export const handleResponse = async (res: Response) => {
+  const data = await res.json().catch(() => null);
+  console.log(data)
+  console.log(res.ok)
   if (!res.ok) {
-    // API error (NOT network)
-    throw new Error(data?.message || "Something went wrong");
+    throw new ApiError(
+      data?.message || "Something went wrong",
+      res.status,
+      data?.errors
+    );
   }
 
   return data;
@@ -23,185 +20,197 @@ const handleResponse = async (res: Response) => {
 
 export const api = {
   login: async (data: { email: string; password: string }) => {
-    try {
-      const res = await fetch(`${BASE_URL}/users/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify(data),
-      });
-      // console.log(res)
-      return await handleResponse(res);
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Something went wrong";
-      throw new Error(message);
-    }
+    const res = await fetch(`/api/users/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify(data),
+    });
+
+    return handleResponse(res);
   },
+
   register: async (data: { name: string; email: string; password: string }) => {
-    try {
-      const res = await fetch(`${BASE_URL}/users/register`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify(data),
-      });
+    const res = await fetch(`/api/users/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify(data),
+    });
 
-      return await handleResponse(res);
-    } catch {
-      throw new Error("Network error. Please check your connection.");
-    }
+    return handleResponse(res);
   },
+
   logout: async () => {
-    try {
-      const res = await fetch(`${BASE_URL}/users/logout`, {
-        method: "POST",
-        credentials: "include",
-      });
+    const res = await fetch(`/api/users/logout`, {
+      method: "POST",
+      credentials: "include",
+    });
 
-      return await handleResponse(res);
-    } catch {
-      throw new Error("Network error. Please check your connection.");
-    }
+    return handleResponse(res);
   },
+
   getMe: async () => {
-    try {
-      const res = await fetch(`${BASE_URL}/users/me`, {
-        method: "GET",
-        credentials: "include",
-      });
-      return await handleResponse(res);
-    } catch {
-      throw new Error("Network error. Please check your connection.");
-    }
+    const res = await fetch(`/api/users/me`, {
+      method: "GET",
+      credentials: "include",
+    });
+
+    return handleResponse(res);
   },
+
   createWorkspace: async (data: {
     name: string;
     address: string;
     contactEmail: string;
     timezone: string;
   }) => {
-    try {
-      const res = await fetch(`${BASE_URL}/workspaces`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify(data),
-      });
+    const res = await fetch(`/api/workspaces`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify(data),
+    });
 
-      return await handleResponse(res);
-    } catch {
-      throw new Error("Network error. Please check your connection.");
-    }
+    return handleResponse(res);
   },
+
   getWorkspace: async () => {
-    try {
-      const res = await fetch(`${BASE_URL}/workspaces`, {
-        method: "GET",
-        credentials: "include",
-      });
-      return await handleResponse(res);
-    } catch (error) {
-      console.error(error)
-      throw new Error("Network error. Please check your connection.");
-    }
+    const res = await fetch(`/api/workspaces`, {
+      method: "GET",
+      credentials: "include",
+    });
+
+    return handleResponse(res);
   },
+
   deleteWorkspace: async (id: number) => {
-    try {
-      const res = await fetch(`${BASE_URL}/workspaces/${id}`, {
-        method: "DELETE",
-        credentials: "include",
-      });
-      return await handleResponse(res);
-    } catch (error) {
-      console.error(error)
-      const message = error instanceof Error ? error.message : "Something went wrong";
-      throw new Error(message);
-    }
+    const res = await fetch(`/api/workspaces/${id}`, {
+      method: "DELETE",
+      credentials: "include",
+    });
+
+    return handleResponse(res);
   },
+
   getCommunicationChannels: async (workspaceId: number) => {
-    try {
-      const res = await fetch(`${BASE_URL}/workspaces/${workspaceId}/communication-channels`, {
-        credentials: 'include'
-      })
-      return await handleResponse(res)
-    } catch (error) {
-      console.error(error)
-      const message = error instanceof Error ? error.message : "Something went wrong";
-      throw new Error(message);
-    }
+    const res = await fetch(
+      `/api/workspaces/${workspaceId}/communication-channels`,
+      {
+        credentials: "include",
+      }
+    );
+
+    return handleResponse(res);
   },
+
   createCommunicationChannel: async (data: {
     isActive: boolean;
     type: string;
     workspaceId: number;
   }) => {
-    try {
-      const res = await fetch(`${BASE_URL}/workspaces/${data.workspaceId}/communication-channels`, {
+    const res = await fetch(
+      `/api/workspaces/${data.workspaceId}/communication-channels`,
+      {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify(data)
-      })
-      return await handleResponse(res);
-    } catch (error) {
-      console.log(error)
-      const message = error instanceof Error ? error.message : "Something went wrong";
-      throw new Error(message);
-    }
+        body: JSON.stringify(data),
+      }
+    );
 
+    return handleResponse(res);
   },
-  getContactForm: async (workspaceId: number) => {
-    try {
-      const res = await fetch(`${BASE_URL}/workspaces/${workspaceId}/contact-forms`, {
-        credentials: 'include'
-      })
-      return await handleResponse(res)
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "Something went wrong";
-      console.log(message)
-      throw new Error(message);
-    }
-  },
-  createContactForm: async (workspaceId: number, communicationChannelId: number, name: string, autoReply: boolean,formType : string) => {
-    try {
-      const res = await fetch(`${BASE_URL}/workspaces/${workspaceId}/contact-forms`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+
+  getForm: async (workspaceId: number, type: "CONTACT" | "BOOKING") => {
+    const res = await fetch(
+      `/api/workspaces/${workspaceId}/forms?type=${type}`,
+      {
         credentials: "include",
-        body: JSON.stringify({ communicationChannelId, name, autoReply , formType })
-      })
-      return await handleResponse(res)
-    } catch (error) {
-      console.error(error)
-      const message = error instanceof Error ? error.message : "Something went wrong";
-      throw new Error(message);
-    }
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
+
+    return handleResponse(res);
   },
+
+  createForm: async (data: CreateFormType) => {
+    const { workspaceId, channelId, serviceId, name, autoReply, type } = data;
+
+    const res = await fetch(`/api/workspaces/${workspaceId}/forms`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({
+        communicationChannelId: channelId,
+        name,
+        autoReply,
+        type,
+        serviceId,
+      }),
+    });
+
+    return handleResponse(res);
+  },
+
   getFormFields: async (workspaceId: number, formId: number) => {
-    try {
-      const res = await fetch(`${BASE_URL}/workspaces/${workspaceId}/contact-forms/${formId}/form-fields`, {
-        credentials: 'include'
-      })
-      return await handleResponse(res)
-    } catch (error) {
-      console.error(error)
-      const message = error instanceof Error ? error.message : "Something went wrong";
-      throw new Error(message);
-    }
+    const res = await fetch(
+      `/api/workspaces/${workspaceId}/forms/${formId}/form-fields`,
+      {
+        credentials: "include",
+      }
+    );
+
+    return handleResponse(res);
   },
-  createContactFormField : async({workspaceId, formId, field}: {workspaceId: number, formId: number, field: Field}) => {
-    try {
-      const res = await fetch(`${BASE_URL}/workspaces/${workspaceId}/contact-forms/${formId}/form-fields`, {
+
+  createFormField: async ({
+    workspaceId,
+    formId,
+    field,
+  }: {
+    workspaceId: number;
+    formId: number;
+    field: Field;
+  }) => {
+    const res = await fetch(
+      `/api/workspaces/${workspaceId}/forms/${formId}/form-fields`,
+      {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify(field)
-      })
-      return await handleResponse(res)
-    } catch (error) {
-      console.error(error)
-      const message = error instanceof Error ? error.message : "Something went wrong";
-      throw new Error(message);
-    }
+        body: JSON.stringify(field),
+      }
+    );
+
+    return handleResponse(res);
   },
-}
+
+  getServices: async (workspaceId: number) => {
+    const res = await fetch(
+      `/api/workspaces/${workspaceId}/services`,
+      {
+        credentials: "include",
+      }
+    );
+
+    return handleResponse(res);
+  },
+
+  createService: async (workspaceId: number, data: any) => {
+    const res = await fetch(
+      `/api/workspaces/${workspaceId}/services`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ ...data, workspaceId }),
+      }
+    );
+
+    return handleResponse(res);
+  },
+};

@@ -14,5 +14,22 @@ export type Field = {
   isRequired: boolean;
   options: string[];
   order: number;
-  helpText?:string;
+  helpText?: string;
 };
+
+// API Types 
+
+export type CreateFormType = {
+  workspaceId: number;
+  channelId: number;
+  serviceId?: number;
+  name: string;
+  autoReply: boolean;
+  type: "CONTACT" | "BOOKING";
+}
+
+export type User = {
+  name: string;
+  id: number;
+  email: string;
+}

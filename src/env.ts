@@ -6,8 +6,6 @@ const requiredEnv = (key: string, value: string | undefined) => {
 };
 
 export const env = {
-  BASE_URL: requiredEnv(
-    "NEXT_PUBLIC_BASE_URL",
-    process.env.NEXT_PUBLIC_BASE_URL
-  ),
+  API_URL: requiredEnv("API_URL", process.env.API_URL),
+  
 };

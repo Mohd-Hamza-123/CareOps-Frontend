@@ -1,22 +1,43 @@
-"use client"
-import React from 'react'
-import { useQuery } from '@tanstack/react-query'
-import { api } from '@/lib/api'
-import { redirect } from 'next/navigation';
+"use client";
 
-export default function AuthProvider({ children }: { children: React.ReactNode }) {
+import React, { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useMe } from "@/hooks/useMe";
 
-    const { data, isLoading, isError } = useQuery({
-        queryKey: ['me'],
-        queryFn: api.getMe,
-        retry: false, // don't spam if unauthorized
-        staleTime: 1000 * 60 * 5, // 5 min cache
-    });
+interface AuthProviderProps {
+    children: React.ReactNode;
+    skeleton: React.ReactNode;
+    redirectTo: string;
+}
 
-    // Optional: debugging
-    console.log("User:", data?.user);
-    if(data?.user){
-        return redirect("/dashboard")
+export default function AuthProvider({
+    children,
+    skeleton,
+    redirectTo,
+}: AuthProviderProps): React.JSX.Element {
+
+    const router = useRouter();
+    const { data, isLoading, isError, error } = useMe();
+
+    const isAuthenticated : boolean = data?.user && !isLoading && !isError && data?.success;
+
+    useEffect(() => {
+        if (isAuthenticated) {
+            router.replace(redirectTo);
+        }
+    }, [data, router]);
+
+    if (isLoading || !isAuthenticated) {
+        return <>{skeleton}</>;
     }
+
+    if (isError && (error as any)?.response?.status !== 401) {
+        return (
+            <div className="flex min-h-screen items-center justify-center">
+                Unable to verify your session. Please try again.
+            </div>
+        );
+    }
+
     return <>{children}</>;
 }

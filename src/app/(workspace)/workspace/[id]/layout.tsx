@@ -17,7 +17,7 @@ export default function OnboardingLayout({
     const steps = [
         { name: "Communication", path: `/workspace/${workspaceId}/setup-communication` },
         { name: "Contact Form", path: `/workspace/${workspaceId}/create-contact-form` },
-        { name: "Bookings", path: `/workspace/${workspaceId}/bookings` },
+        { name: "Bookings", path: `/workspace/${workspaceId}/service` },
         { name: "Booking Forms", path: `/workspace/${workspaceId}/setup-booking-forms` },
         { name: "setup Inventory", path: `/workspace/${workspaceId}/setup-inventory` },
         { name: "Invite Staff", path: `/workspace/${workspaceId}/invite-staff` },

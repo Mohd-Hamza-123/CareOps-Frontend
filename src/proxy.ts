@@ -6,8 +6,8 @@ export async function proxy(request: NextRequest) {
 
   const pathname = request.nextUrl.pathname;
   const token = request.cookies.get('session-token')?.value
-  console.log("token", token)
-  console.log("pathname : ", pathname)
+  // console.log("token", token)
+  // console.log("pathname : ", pathname)
 
   if (!token) {
     if (pathname === "/") {
@@ -29,7 +29,7 @@ export async function proxy(request: NextRequest) {
       return NextResponse.redirect(new URL('/login', request.url))
     }
 
-    const data = await res.json()
+    const data = await res.json();
 
     if (pathname === "/") {
       return NextResponse.redirect(new URL("/workspaces", request.url))

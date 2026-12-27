@@ -27,7 +27,7 @@ export default function CreateFormDialog({ workspaceId }: { workspaceId: number 
   const [open, setOpen] = useState(false);
   const [channelId, setChannelId] = useState("");
   const [autoReply, setAutoReply] = useState(true);
-  
+
   const { data, isPending, isError, error } = useQuery({
     queryKey: ['communicationChannels', workspaceId],
     queryFn: () => api.getCommunicationChannels(workspaceId)
@@ -37,8 +37,7 @@ export default function CreateFormDialog({ workspaceId }: { workspaceId: number 
   // console.log(channels)
 
   const mutation = useMutation({
-    mutationFn: ({ workspaceId, channelId }: { workspaceId: number; channelId: number, name: string, autoReply: boolean }) =>
-      api.createContactForm(workspaceId, channelId, name, autoReply, "CONTACT"),
+    mutationFn: api.createForm,
     onSuccess: () => {
       toast.success("Form Created")
       queryClient.refetchQueries({ queryKey: ["forms"] })
@@ -57,9 +56,10 @@ export default function CreateFormDialog({ workspaceId }: { workspaceId: number 
       workspaceId,
       channelId: Number(channelId),
       name,
-      autoReply
+      autoReply,
+      type: "CONTACT"
     });
-    // after create → move to field builder (important)
+    
   };
 
   if (isPending) return <div>Fetching communication Channels</div>
@@ -83,8 +83,8 @@ export default function CreateFormDialog({ workspaceId }: { workspaceId: number 
         <div className="space-y-4">
 
           <Input
-            placeholder="Form Name"
             value={name}
+            placeholder="Form Name"
             onChange={(e) => setName(e.target.value)}
           />
 
@@ -107,7 +107,7 @@ export default function CreateFormDialog({ workspaceId }: { workspaceId: number 
           </div>
 
           <Button onClick={handleCreate} className="w-full" disabled={mutation.isPending}>
-            {mutation.isPending ? <Spinner/> : "Create"}
+            {mutation.isPending ? <Spinner /> : "Create"}
           </Button>
 
         </div>
