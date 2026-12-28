@@ -19,6 +19,16 @@ export const handleResponse = async (res: Response) => {
 };
 
 export const api = {
+
+  guest: async () => {
+
+    const res = await fetch(`/api/users/guest`, {
+      method: "POST",
+      credentials: "include",
+    });
+
+    return handleResponse(res);
+  },
   login: async (data: { email: string; password: string }) => {
     const res = await fetch(`/api/users/login`, {
       method: "POST",

@@ -72,6 +72,21 @@ export default function RegisterPage() {
     mutation.mutate(data);
   };
 
+  const guestMutation = useMutation({
+    mutationFn: api.guest,
+    onSuccess: () => {
+      toast.success("Guest session created successfully");
+      router.push("/guest-dashboard");
+    },
+    onError: (error: unknown) => {
+      toast.error(
+        error instanceof ApiError
+          ? getApiErrorMessage(error)
+          : "An unexpected error occurred. Please try again later."
+      );
+    }
+  });
+
   const fields = [
     {
       id: "name",
@@ -229,6 +244,8 @@ export default function RegisterPage() {
       <Button
         type="button"
         variant="outline"
+        onClick={() => guestMutation.mutate()}
+        disabled={guestMutation.isPending}
         className="
           h-10 w-full rounded-xl
           border-white/[0.1] bg-transparent
