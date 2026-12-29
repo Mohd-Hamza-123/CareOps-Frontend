@@ -59,6 +59,28 @@ export const api = {
 
     return handleResponse(res);
   },
+  forgotPassword: async (data: { email: string }) => {
+
+    const res = await fetch(`/api/users/forgot-password`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ password: data }),
+    });
+
+    return handleResponse(res);
+
+  },
+  resetPassword: async (data: { password: string; token: string }) => {
+    const res = await fetch(`/api/users/reset-password/${data.token}`, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password: data.password }),
+    });
+
+    return handleResponse(res);
+  },
 
   getMe: async () => {
     const res = await fetch(`/api/users/me`, {

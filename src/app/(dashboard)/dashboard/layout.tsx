@@ -1,6 +1,6 @@
 import React from 'react'
-import { DashboardNavbar } from '@/components/Navbar'
 import AuthProvider from '@/providers/AuthProvider'
+import { DashboardNavbar } from '@/components/Navbar'
 import DashboardSkeleton from '@/components/Skeleton'
 
 export default function layout({ children }: { children: React.ReactNode }) {

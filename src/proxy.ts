@@ -1,7 +1,6 @@
 import { env } from './env'
 import { NextResponse, NextRequest } from 'next/server'
 
-
 export async function proxy(request: NextRequest) {
 
   const pathname = request.nextUrl.pathname;
@@ -18,7 +17,8 @@ export async function proxy(request: NextRequest) {
 
   try {
 
-    const res = await fetch(`${env.BASE_URL}/users/me`, {
+
+    const res = await fetch(`${env.API_URL}/users/me`, {
       headers: {
         cookie: `session-token=${token}`
       }
