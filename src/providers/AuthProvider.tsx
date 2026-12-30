@@ -2,7 +2,7 @@
 
 import React, { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useMe } from "@/hooks/useMe";
+import { useMe } from "@/hooks/auth/useMe";
 
 interface AuthProviderProps {
     children: React.ReactNode;

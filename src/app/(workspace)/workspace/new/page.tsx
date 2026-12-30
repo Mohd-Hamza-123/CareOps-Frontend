@@ -1,32 +1,18 @@
 "use client";
 
-import { toast } from "sonner";
-import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { useWorkspace } from "@/hooks/useWorkspace";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, Controller } from "react-hook-form";
 import { TimezoneSelect } from "@/components/timezone";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-
-type FormValues = {
-  name: string;
-  address: string;
-  contactEmail: string;
-  timezone: string;
-};
+import { useCreateWorkspace } from "@/hooks/workspace/useCreateWorkspace";
+import { WorkspaceFormValues, workspaceSchema } from "@/lib/schemas/workspace.schema";
 
 export default function CreateWorkspacePage() {
-  const router = useRouter();
-  const queryClient = useQueryClient();
-  const { createWorkspace } = useWorkspace();
 
-  const {
-    register,
-    handleSubmit,
-    control,
-  } = useForm<FormValues>({
+  const form = useForm<WorkspaceFormValues>({
+    resolver: zodResolver(workspaceSchema),
     defaultValues: {
       name: "",
       address: "",
@@ -35,58 +21,66 @@ export default function CreateWorkspacePage() {
     },
   });
 
-  const { mutate, isPending } = useMutation({
-    mutationFn: createWorkspace,
-    onSuccess: (data) => {
-      // console.log(data)
-      queryClient.setQueryData(["workspace"], data);
-      toast.success(data?.message || "Workspace created successfully");
-      const workspaceId = data?.workspaceId
-      if (!workspaceId) return
-      router.push(`/workspace/${workspaceId}/setup-communication`);
-    },
-    onError: (error: any) => {
-      toast.error(error?.message || "Something went wrong");
-    },
-  });
+  const { mutate, isPending } = useCreateWorkspace();
 
-  const onSubmit = (data: FormValues) => {
-    if (!data.timezone) {
-      alert("Please select timezone");
-      return;
-    }
+  const {
+    register,
+    handleSubmit,
+    control,
+    formState: { errors },
+  } = form;
+
+  const onSubmit = (data: WorkspaceFormValues) => {
     mutate(data);
   };
 
   return (
-
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+      <div className="grid gap-4 md:grid-cols-2">
 
-      <div className="grid md:grid-cols-2 gap-4">
-
+        {/* Business Name */}
         <div className="space-y-2">
-          <Label>Business Name</Label>
+          <Label htmlFor="name">Business Name</Label>
+
           <Input
+            id="name"
             placeholder="Hamza Dental Clinic"
             className="h-11"
-            {...register("name", { required: true })}
+            {...register("name")}
           />
+
+          {errors.name && (
+            <p className="text-sm text-red-500">
+              {errors.name.message}
+            </p>
+          )}
         </div>
 
+        {/* Address */}
         <div className="space-y-2">
-          <Label>Address</Label>
+          <Label htmlFor="address">Address</Label>
+
           <Input
+            id="address"
             placeholder="Delhi, India"
             className="h-11"
-            {...register("address", { required: true })}
+            {...register("address")}
           />
+
+          {errors.address && (
+            <p className="text-sm text-red-500">
+              {errors.address.message}
+            </p>
+          )}
         </div>
 
+        {/* Timezone */}
         <div className="space-y-2">
+          <Label>Timezone</Label>
+
           <Controller
             control={control}
             name="timezone"
-            rules={{ required: true }}
             render={({ field }) => (
               <TimezoneSelect
                 value={field.value}
@@ -94,29 +88,42 @@ export default function CreateWorkspacePage() {
               />
             )}
           />
+
+          {errors.timezone && (
+            <p className="text-sm text-red-500">
+              {errors.timezone.message}
+            </p>
+          )}
         </div>
 
+        {/* Contact Email */}
         <div className="space-y-2">
-          <Label>Contact Email</Label>
+          <Label htmlFor="contactEmail">Contact Email</Label>
+
           <Input
+            id="contactEmail"
             type="email"
             placeholder="you@business.com"
             className="h-11"
-            {...register("contactEmail", { required: true })}
+            {...register("contactEmail")}
           />
+
+          {errors.contactEmail && (
+            <p className="text-sm text-red-500">
+              {errors.contactEmail.message}
+            </p>
+          )}
         </div>
 
       </div>
 
       <Button
         type="submit"
-        className="w-full h-11 text-base font-medium"
+        className="h-11 w-full text-base font-medium"
         disabled={isPending}
       >
         {isPending ? "Creating..." : "Create Workspace"}
       </Button>
-
     </form>
-
   );
 }

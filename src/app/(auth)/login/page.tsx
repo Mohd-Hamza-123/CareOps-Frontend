@@ -1,19 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { toast } from "sonner";
-import { api } from "@/lib/api";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-
 import {
   loginSchema,
   type LoginInput,
 } from "@/lib/schemas/auth.schema";
-
 import {
   Mail,
   Lock,
@@ -21,20 +15,31 @@ import {
   EyeOff,
   ArrowRight,
 } from "lucide-react";
-
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
-import { queryKeys } from "@/lib/query-keys";
-import { User } from "@/types";
-import { ApiError } from "@/lib/api-error";
-import { getApiErrorMessage } from "@/lib/api-utils";
+import { useLogin } from "@/hooks/auth/useLogin";
+
+
+const fields = [
+  {
+    id: "email",
+    label: "Email Address",
+    placeholder: "jane@example.com",
+    icon: Mail,
+  },
+  {
+    id: "password",
+    label: "Password",
+    placeholder: "Enter your password",
+    icon: Lock,
+  },
+] as const;
+
 
 export default function LoginPage() {
 
-  const router = useRouter();
-  const queryClient = useQueryClient()
   const [showPassword, setShowPassword] = useState(false);
   const [focused, setFocused] = useState<string | null>(null);
 
@@ -51,40 +56,12 @@ export default function LoginPage() {
     },
   });
 
-  const mutation = useMutation({
-    mutationFn: api.login,
-    onSuccess: (data) => {
-      // console.log(data)
-      queryClient.setQueryData<User>(queryKeys.auth.me, data.user)
-      router.push("/dashboard");
-    },
-    onError: (error: unknown) => {
-      toast.error(
-        error instanceof ApiError
-          ? getApiErrorMessage(error)
-          : "An unexpected error occurred. Please try again later."
-      );
-    },
-  });
+  const mutation = useLogin()
 
   const onSubmit = (data: LoginInput) => {
     mutation.mutate(data);
   };
 
-  const fields = [
-    {
-      id: "email",
-      label: "Email Address",
-      placeholder: "jane@example.com",
-      icon: Mail,
-    },
-    {
-      id: "password",
-      label: "Password",
-      placeholder: "Enter your password",
-      icon: Lock,
-    },
-  ] as const;
 
   return (
     <>

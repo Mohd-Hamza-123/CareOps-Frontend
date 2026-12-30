@@ -1,15 +1,9 @@
-
 "use client";
 
 import Link from "next/link";
-import { toast } from "sonner";
-import { api } from "@/lib/api";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-
 import {
   signupSchema,
   type SignupInput,
@@ -29,12 +23,31 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
-import { ApiError } from "@/lib/api-error";
-import { getApiErrorMessage } from "@/lib/api-utils";
+import { useRegister } from "@/hooks/auth/useRegister";
+import { useGuestLogin } from "@/hooks/auth/useGuestLogin";
+
+const fields = [
+  {
+    id: "name",
+    label: "Full Name",
+    placeholder: "Jane Doe",
+    icon: User,
+  },
+  {
+    id: "email",
+    label: "Email Address",
+    placeholder: "jane@example.com",
+    icon: Mail,
+  },
+  {
+    id: "password",
+    label: "Password",
+    placeholder: "Minimum 8 characters",
+    icon: Lock,
+  },
+] as const;
 
 export default function RegisterPage() {
-
-  const router = useRouter();
 
   const [showPassword, setShowPassword] = useState(false);
   const [focused, setFocused] = useState<string | null>(null);
@@ -53,60 +66,15 @@ export default function RegisterPage() {
     },
   });
 
-  const mutation = useMutation({
-    mutationFn: api.register,
-    onSuccess: () => {
-      toast.success("Account created successfully");
-      router.push("/login");
-    },
-    onError: (error: unknown) => {
-      toast.error(
-        error instanceof ApiError
-          ? getApiErrorMessage(error)
-          : "An unexpected error occurred. Please try again later."
-      );
-    },
-  });
+  const mutation = useRegister()
 
   const onSubmit = (data: SignupInput) => {
     mutation.mutate(data);
   };
 
-  const guestMutation = useMutation({
-    mutationFn: api.guest,
-    onSuccess: () => {
-      toast.success("Guest session created successfully");
-      router.push("/guest-dashboard");
-    },
-    onError: (error: unknown) => {
-      toast.error(
-        error instanceof ApiError
-          ? getApiErrorMessage(error)
-          : "An unexpected error occurred. Please try again later."
-      );
-    }
-  });
+  const guestMutation = useGuestLogin()
 
-  const fields = [
-    {
-      id: "name",
-      label: "Full Name",
-      placeholder: "Jane Doe",
-      icon: User,
-    },
-    {
-      id: "email",
-      label: "Email Address",
-      placeholder: "jane@example.com",
-      icon: Mail,
-    },
-    {
-      id: "password",
-      label: "Password",
-      placeholder: "Minimum 8 characters",
-      icon: Lock,
-    },
-  ] as const;
+
 
   return (
     <>

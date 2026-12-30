@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { useRouter } from "next/navigation";
 import { useSearchParams } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -23,16 +22,14 @@ import {
   resetPasswordSchema,
   type ResetPasswordInput,
 } from "@/lib/schemas/auth.schema";
-import { useMutation } from "@tanstack/react-query";
-import { api } from "@/lib/api";
+
 import { toast } from "sonner";
-import { ApiError } from "@/lib/api-error";
-import { getApiErrorMessage } from "@/lib/api-utils";
+import { useResetPassword } from "@/hooks/auth";
+
 
 export default function ResetPasswordPage() {
 
 
-  const router = useRouter();
 
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
@@ -55,20 +52,7 @@ export default function ResetPasswordPage() {
     },
   });
 
-  const mutation = useMutation({
-    mutationFn: api.resetPassword,
-    onSuccess: (data) => {
-      toast.success(data.success ? "Password reset successfully" : "Password reset failed");
-      router.push("/login");
-    },
-    onError: (error) => {
-      toast.error(
-        error instanceof ApiError
-          ? getApiErrorMessage(error)
-          : "An unexpected error occurred. Please try again later."
-      );
-    },
-  });
+  const mutation = useResetPassword();
 
   const onSubmit = async (data: ResetPasswordInput) => {
     if (isTokenMissing) {

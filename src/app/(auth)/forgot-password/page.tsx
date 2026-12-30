@@ -5,20 +5,15 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Mail, ArrowRight } from "lucide-react";
-
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-
 import {
   forgotPasswordSchema,
   type ForgotPasswordInput,
 } from "@/lib/schemas/auth.schema";
-import { useMutation } from "@tanstack/react-query";
-import { api } from "@/lib/api";
-import { toast } from "sonner";
-import { ApiError } from "@/lib/api-error";
-import { getApiErrorMessage } from "@/lib/api-utils";
+import { useForgotPassword } from "@/hooks/auth";
+
 
 export default function ForgotPasswordPage() {
   const [focused, setFocused] = useState(false);
@@ -37,19 +32,7 @@ export default function ForgotPasswordPage() {
 
   const field = register("email");
 
-  const mutation = useMutation({
-    mutationFn: api.forgotPassword,
-    onSuccess: () => {
-      toast.success("Reset link sent to your email");
-    },
-    onError: (error) => {
-      toast.error(
-        error instanceof ApiError
-          ? getApiErrorMessage(error)
-          : "An unexpected error occurred. Please try again later."
-      );
-    }
-  })
+  const mutation = useForgotPassword()
 
   const onSubmit = (data: ForgotPasswordInput) => {
     mutation.mutate(data)
@@ -126,7 +109,7 @@ export default function ForgotPasswordPage() {
           transition-all duration-200
         "
       >
-         { mutation.isPending ? "Sending..." : "Send Reset Link"}
+        {mutation.isPending ? "Sending..." : "Send Reset Link"}
         <ArrowRight className="ml-2 h-4 w-4" />
       </Button>
     </form>
